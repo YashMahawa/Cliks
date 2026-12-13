@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Syne, JetBrains_Mono } from "next/font/google";
+import { Host_Grotesk, JetBrains_Mono } from "next/font/google";
 import { AcousticProvider } from "../components/AcousticProvider";
 import "./styles.css";
 
-const display = Syne({
+const display = Host_Grotesk({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600"],
 });
 
 const mono = JetBrains_Mono({
@@ -17,15 +17,14 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: "Cliks - work alone, together",
+  title: "Cliks · ambient coworking for remote teams",
   description:
-    "A free, open-source CLI that turns your remote team's typing into ambient background sound. No keystrokes shared, no microphones, just presence.",
+    "A free, open-source terminal app that plays your remote team's typing as soft, spatial desk sound. It sends that someone typed, never what.",
   icons: { icon: "/images/cliks-keycap.png" },
   openGraph: {
-    title: "Cliks - work alone, together",
+    title: "Cliks · ambient coworking for remote teams",
     description:
-      "Free, open-source ambient coworking. Hear your team get things done, without sharing a single keystroke.",
-    images: ["/images/warm_desk_workspace.png"],
+      "Hear your team typing in the next room. Free, open source, and it never sends a single key.",
   },
 };
 
