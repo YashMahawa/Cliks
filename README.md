@@ -314,7 +314,7 @@ CLIKS_LOCAL_POSTGRES=true
 
 Supabase is optional.
 
-The public relay runs on a free Render web service with Render Postgres. Cliks 0.6.18+ updates the exact former public DigitalOcean URL to Render on launch, even for devices with saved rooms; custom self-hosted URLs and environment overrides remain untouched. Active team records from the old public relay were imported with their codes and delete passwords. Render's free database expires on **October 23, 2026** unless it is upgraded or migrated; free services also sleep after idle periods, so the first connection can take around a minute.
+The public relay runs on a free Render web service at `https://cliks-api.vexlor.dev`, with a Neon Postgres database. Cliks 0.6.20+ moves saved configs on the exact former public URLs (the old DigitalOcean Droplet or the bare `cliks-server.onrender.com` address) to the new domain on launch, keeping saved rooms; custom self-hosted URLs and environment overrides remain untouched. Free services sleep after idle periods, so the first connection can take around a minute.
 Only the public relay sets `CLIKS_EXPIRE_INACTIVE_TEAMS=true`: a room without a live connection for 48 hours expires. Self-hosted rooms do not expire unless their operator explicitly enables this setting. The website and TUI can both create and password-delete rooms; the relay rate-limits room actions and the interfaces slow repeated submissions.
 Re-running the installer updates Cliks without resetting saved teams, nickname, preferences, or a custom server URL.
 
