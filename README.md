@@ -272,7 +272,7 @@ See [docs/setup.md](docs/setup.md) for a full macOS / Windows / Linux walkthroug
 Cliks is split into three parts:
 
 - Website: deploy `site` to Vercel.
-- Backend: the public Go relay is at `https://cliks-server.onrender.com`. You can also self-host on Render, DigitalOcean, or another host with WebSocket support.
+- Backend: the public Go relay is at `https://cliks-api.vexlor.dev` (a Render web service; `https://cliks-server.onrender.com` still answers). You can also self-host on Render, DigitalOcean, or another host with WebSocket support.
 - Database: use local Postgres on the same server, or use Supabase/Postgres elsewhere.
 
 To build your own CLI pointed at your own backend:
