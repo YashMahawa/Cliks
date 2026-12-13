@@ -6,6 +6,8 @@ services:
     region: singapore
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
+    domains:
+      - cliks-api.vexlor.dev
     envVars:
       - key: CLIKS_EXPIRE_INACTIVE_TEAMS
         value: "true"
@@ -16,7 +18,8 @@ services:
 
 databases:
   - name: cliks-db
-    databaseName: cliks
+    databaseName: cliks_db
+    user: cliks_db_user
     plan: free
     region: singapore
     postgresMajorVersion: "17"
