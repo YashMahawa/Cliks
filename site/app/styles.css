@@ -1265,3 +1265,50 @@ html[data-cliks-pulse="1"] .you-core {
     transform: none;
   }
 }
+
+/* ---------- Working terminal (hero) ---------- */
+
+@media (min-width: 1024px) {
+  .feature-grid-wide {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.term-interactive {
+  outline: none;
+  cursor: default;
+}
+.term-live {
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+.term-live.is-focused {
+  border-color: color-mix(in srgb, #82d173 45%, var(--line-strong));
+}
+.term-interactive .tui {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.term-interactive .tui-peer[data-on] {
+  color: var(--t-accent);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--t-accent) 45%, transparent);
+}
+.tui-act {
+  cursor: pointer;
+  border-radius: 1px;
+  transition: background 90ms ease, color 90ms ease;
+}
+.tui-act:hover {
+  background: var(--t-select);
+  color: var(--t-onpick) !important;
+}
+.tui-act:active {
+  filter: brightness(0.85);
+}
+.term-hint {
+  margin: 0;
+  padding: 0.55rem 0.9rem 0.65rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--mute);
+  text-align: center;
+}
