@@ -9,10 +9,10 @@ type CreatedTeam = {
   name: string;
 };
 
-const configuredApiBase = (process.env.NEXT_PUBLIC_CLIKS_API_URL ?? "https://cliks-server.onrender.com").replace(/\/+$/, "");
-const apiBase = configuredApiBase === "https://139.59.29.207.sslip.io"
-  ? "https://cliks-server.onrender.com"
-  : configuredApiBase;
+const publicApiBase = "https://cliks-api.vexlor.dev";
+const legacyApiBases = ["https://139.59.29.207.sslip.io", "https://cliks-server.onrender.com"];
+const configuredApiBase = (process.env.NEXT_PUBLIC_CLIKS_API_URL ?? publicApiBase).replace(/\/+$/, "");
+const apiBase = legacyApiBases.includes(configuredApiBase) ? publicApiBase : configuredApiBase;
 const installCommand =
   "curl -fsSL https://raw.githubusercontent.com/YashMahawa/Cliks/main/cli/install.sh | bash";
 

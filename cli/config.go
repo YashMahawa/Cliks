@@ -48,8 +48,23 @@ func printConfigLoadWarningOnce() {
 	})
 }
 
-const productionAPIURL = "https://cliks-server.onrender.com"
+const productionAPIURL = "https://cliks-api.vexlor.dev"
 const legacyProductionAPIURL = "https://139.59.29.207.sslip.io"
+const renderProductionAPIURL = "https://cliks-server.onrender.com"
+
+// legacyPublicAPIURLs are former public defaults. A saved config that exactly
+// matches one of them (API and WebSocket) moves to productionAPIURL on load.
+var legacyPublicAPIURLs = []string{legacyProductionAPIURL, renderProductionAPIURL}
+
+func usesLegacyPublicBackend(cfg CliksConfig) bool {
+	for _, legacy := range legacyPublicAPIURLs {
+		if strings.EqualFold(strings.TrimRight(cfg.APIURL, "/"), legacy) &&
+			strings.EqualFold(strings.TrimRight(cfg.WSURL, "/"), strings.TrimRight(toWSURL(legacy), "/")) {
+			return true
+		}
+	}
+	return false
+}
 
 func usesPublicBackend(cfg CliksConfig) bool {
 	return strings.EqualFold(strings.TrimRight(cfg.APIURL, "/"), productionAPIURL) &&
@@ -241,8 +256,7 @@ func loadConfig() CliksConfig {
 		setConfigLoadWarning("")
 	}
 	normalizeConfig(&cfg)
-	if strings.EqualFold(strings.TrimRight(cfg.APIURL, "/"), legacyProductionAPIURL) &&
-		strings.EqualFold(strings.TrimRight(cfg.WSURL, "/"), strings.TrimRight(toWSURL(legacyProductionAPIURL), "/")) {
+	if usesLegacyPublicBackend(cfg) {
 		cfg.APIURL = productionAPIURL
 		cfg.WSURL = toWSURL(productionAPIURL)
 		_ = saveConfig(cfg)

@@ -349,3 +349,19 @@ func TestScaleWavFileGainReducesAmplitude(t *testing.T) {
 		t.Fatal("scaled WAV is identical to original at gain 0.5")
 	}
 }
+
+func TestSavedRenderDefaultMigratesToVexlorDomain(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	cfg := defaultConfig()
+	cfg.APIURL = renderProductionAPIURL
+	cfg.WSURL = toWSURL(renderProductionAPIURL)
+	cfg.CurrentTeamCode = "CLIK-ABC123"
+	cfg.Teams = []TeamConfig{{Code: cfg.CurrentTeamCode, Name: "Original room"}}
+	if err := saveConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+	loaded := loadConfig()
+	if loaded.APIURL != productionAPIURL || loaded.WSURL != toWSURL(productionAPIURL) || len(loaded.Teams) != 1 {
+		t.Fatalf("saved Render default did not migrate: %+v", loaded)
+	}
+}
