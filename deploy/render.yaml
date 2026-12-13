@@ -2,6 +2,7 @@ services:
   - type: web
     name: cliks-server
     runtime: docker
+    branch: main
     plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
