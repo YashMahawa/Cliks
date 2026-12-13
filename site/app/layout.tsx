@@ -1,25 +1,30 @@
 import type { Metadata } from "next";
-import { Host_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { AcousticProvider } from "../components/AcousticProvider";
 import "./styles.css";
 
-const display = Host_Grotesk({
+// Fonts ship with the repo (SIL OFL 1.1, see ./fonts/NOTICE.md) so builds never
+// depend on a live Google Fonts download, which kept breaking CI.
+const display = localFont({
   variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  src: "./fonts/host-grotesk-latin-wght-normal.woff2",
+  weight: "300 800",
+  style: "normal",
 });
 
-const serif = Instrument_Serif({
+const serif = localFont({
   variable: "--font-serif-face",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+  src: [
+    { path: "./fonts/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
+  ],
 });
 
-const mono = JetBrains_Mono({
+const mono = localFont({
   variable: "--font-mono-face",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
+  weight: "100 800",
+  style: "normal",
 });
 
 export const metadata: Metadata = {
