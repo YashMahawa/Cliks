@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { RoomForm } from "../components/RoomForm";
-import { RoomDemo } from "../components/RoomDemo";
 import { HeroCtas } from "../components/HeroCtas";
 import { HeroStage } from "../components/HeroStage";
 import { InstallOptions } from "../components/InstallOptions";
@@ -169,14 +168,12 @@ export default function HomePage() {
           <div className="shell">
             <SectionHead index="01" kicker="How it sounds" title={<>A room you hear, <em>not a call you join</em></>}>
               Each teammate gets a seat around your desk. Keys from someone near you sound close and
-              to one side; someone across the room sounds farther away. Press play and listen for 14 seconds.
+              to one side; someone across the room sounds farther away. Turn the room on above, then
+              play with the volume, density and room tone right in the terminal.
             </SectionHead>
 
-            <div className="mt-14 grid items-center gap-12 lg:grid-cols-12">
-              <div id="demo" className="scroll-mt-24 lg:col-span-6">
-                <RoomDemo />
-              </div>
-              <ul className="feature-grid lg:col-span-5 lg:col-start-8">
+            <div className="mt-14">
+              <ul className="feature-grid feature-grid-wide">
                 {[
                   ["Spatial seats", "Near, mid and far seats with left and right placement, mixed on your machine."],
                   ["Real samples", "Recorded keyboards and mice, not synthesized beeps."],

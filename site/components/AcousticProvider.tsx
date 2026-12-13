@@ -20,6 +20,36 @@ export type ClickEvent =
 
 type Listener = (event: ClickEvent) => void;
 
+/** How the room is mixed, mirroring the CLI's Listening settings. */
+export type RoomMix = {
+  volume: number;
+  density: number;
+  spatial: boolean;
+  keyboard: boolean;
+  mouse: boolean;
+  ambient: string;
+  ambientVolume: number;
+};
+
+export const DEFAULT_MIX: RoomMix = {
+  volume: 0.7,
+  density: 0.8,
+  spatial: true,
+  keyboard: true,
+  mouse: true,
+  ambient: "off",
+  ambientVolume: 0.5,
+};
+
+/** The CLI's quick signal sounds, played from the sender's seat. */
+const REACTION_BEATS: Record<string, [number, "keyboard" | "mouse"][]> = {
+  wave: [[0, "mouse"], [90, "keyboard"], [180, "mouse"]],
+  nice: [[0, "keyboard"], [110, "keyboard"]],
+  coffee: [[0, "mouse"], [160, "keyboard"]],
+  celebrate: [[0, "keyboard"], [70, "mouse"], [140, "keyboard"], [210, "mouse"]],
+  break: [[0, "mouse"], [220, "mouse"]],
+};
+
 interface AcousticContextProps {
   triggerSound: () => void;
   triggerMouseSound: () => void;
@@ -29,6 +59,9 @@ interface AcousticContextProps {
   roomOn: boolean;
   setRoomOn: (on: boolean) => void;
   subscribe: (listener: Listener) => () => void;
+  mix: RoomMix;
+  setMix: (patch: Partial<RoomMix>) => void;
+  playSignal: (reaction: string, seat?: Seat) => void;
 }
 
 const AcousticContext = createContext<AcousticContextProps | undefined>(undefined);
@@ -98,6 +131,9 @@ export function AcousticProvider({ children }: { children: React.ReactNode }) {
   const [roomOn, setRoomOnState] = useState(false);
   const soundOnRef = useRef(true);
   const roomOnRef = useRef(false);
+  const [mix, setMixState] = useState<RoomMix>(DEFAULT_MIX);
+  const mixRef = useRef<RoomMix>(DEFAULT_MIX);
+  const ambientRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     try {
@@ -279,37 +315,45 @@ export function AcousticProvider({ children }: { children: React.ReactNode }) {
       timers.push(window.setTimeout(fn, ms));
     };
 
+    // A teammate's key, mixed the way the CLI's Listening settings say.
+    const peerHit = (kind: "keyboard" | "mouse", seat: Seat) => {
+      const m = mixRef.current;
+      if (kind === "keyboard" ? m.keyboard : m.mouse) {
+        playAt(kind, m.spatial ? seat.pan : 0, seat.gain * m.volume * 1.15);
+      }
+      emit({ source: "peer", kind, seat });
+    };
+
     const burst = () => {
       if (cancelled) return;
       if (!document.hidden) {
         const seat = ROOM_SEATS[Math.floor(Math.random() * ROOM_SEATS.length)];
-        const count = 3 + Math.floor(Math.random() * 8);
+        const count = 3 + Math.floor(Math.random() * 6);
         let t = 0;
         for (let i = 0; i < count; i++) {
           const kind = Math.random() < 0.08 ? "mouse" : "keyboard";
           later(() => {
-            if (cancelled) return;
-            playAt(kind, seat.pan, seat.gain);
-            emit({ source: "peer", kind, seat });
+            if (!cancelled) peerHit(kind, seat);
           }, t);
-          t += 60 + Math.random() * 110;
+          // An unhurried typing pace, like someone thinking as they work.
+          t += 120 + Math.random() * 170;
         }
         // Sometimes a second person overlaps, like a real room.
-        if (Math.random() < 0.35) {
+        if (Math.random() < 0.25) {
           const other = ROOM_SEATS[Math.floor(Math.random() * ROOM_SEATS.length)];
           if (other !== seat) {
-            let ot = 120 + Math.random() * 300;
-            for (let i = 0; i < 2 + Math.floor(Math.random() * 4); i++) {
+            let ot = 200 + Math.random() * 400;
+            for (let i = 0; i < 2 + Math.floor(Math.random() * 3); i++) {
               later(() => {
-                if (cancelled) return;
-                playAt("keyboard", other.pan, other.gain);
-                emit({ source: "peer", kind: "keyboard", seat: other });
+                if (!cancelled) peerHit("keyboard", other);
               }, ot);
-              ot += 80 + Math.random() * 90;
+              ot += 130 + Math.random() * 150;
             }
           }
         }
-        later(burst, t + 350 + Math.random() * 1400);
+        // Density sets how often the room speaks up: quieter rooms leave longer gaps.
+        const density = Math.max(0.15, mixRef.current.density);
+        later(burst, t + (650 + Math.random() * 2000) / density);
       } else {
         later(burst, 1000);
       }
@@ -322,9 +366,73 @@ export function AcousticProvider({ children }: { children: React.ReactNode }) {
     };
   }, [roomOn, emit, playAt]);
 
+  const setMix = useCallback((patch: Partial<RoomMix>) => {
+    mixRef.current = { ...mixRef.current, ...patch };
+    setMixState(mixRef.current);
+  }, []);
+
+  const playSignal = useCallback(
+    (reaction: string, seat?: Seat) => {
+      const beats = REACTION_BEATS[reaction];
+      if (!beats) return;
+      unlock();
+      const m = mixRef.current;
+      for (const [delay, kind] of beats) {
+        window.setTimeout(
+          () => playAt(kind, seat && m.spatial ? seat.pan : 0, (seat ? seat.gain : 0.8) * m.volume * 1.15),
+          delay
+        );
+      }
+    },
+    [playAt, unlock]
+  );
+
+  // The private room tone: a looping track that only plays while the room is on.
+  useEffect(() => {
+    const mode = mix.ambient;
+    const active = roomOn && soundOn && mode !== "off";
+    let audio = ambientRef.current;
+    if (!active) {
+      audio?.pause();
+      return;
+    }
+    const src = resolveSample(`ambient/${mode}.mp3`);
+    if (!audio) {
+      audio = new Audio();
+      audio.loop = true;
+      audio.preload = "auto";
+      ambientRef.current = audio;
+    }
+    if (audio.src !== src) audio.src = src;
+    audio.volume = Math.min(1, Math.max(0, mix.ambientVolume * mix.volume * 0.55));
+    void audio.play().catch(() => {
+      // Autoplay can be refused until the next tap; stay quiet.
+    });
+  }, [mix.ambient, mix.ambientVolume, mix.volume, roomOn, soundOn]);
+
+  useEffect(
+    () => () => {
+      ambientRef.current?.pause();
+      ambientRef.current = null;
+    },
+    []
+  );
+
   const value = useMemo(
-    () => ({ triggerSound, triggerMouseSound, playAt, soundOn, setSoundOn, roomOn, setRoomOn, subscribe }),
-    [triggerSound, triggerMouseSound, playAt, soundOn, setSoundOn, roomOn, setRoomOn, subscribe]
+    () => ({
+      triggerSound,
+      triggerMouseSound,
+      playAt,
+      soundOn,
+      setSoundOn,
+      roomOn,
+      setRoomOn,
+      subscribe,
+      mix,
+      setMix,
+      playSignal,
+    }),
+    [triggerSound, triggerMouseSound, playAt, soundOn, setSoundOn, roomOn, setRoomOn, subscribe, mix, setMix, playSignal]
   );
 
   return <AcousticContext.Provider value={value}>{children}</AcousticContext.Provider>;

@@ -1,18 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { liveFrame, liveNarrowFrame } from "../lib/tui-frames";
-import { LiveTerminal } from "./LiveTerminal";
-
-const label =
-  "The Cliks terminal app in a live room called Friday deep work, with six teammates placed around your desk and the room controls on the right.";
+import { useEffect, useRef, useState } from "react";
+import { InteractiveTerminal } from "./InteractiveTerminal";
 
 /**
- * The real room screen, tilted back like it is lying on a desk, and lifting
- * flat as you scroll to it.
+ * The room screen, working: tilted back like it is lying on a desk, lifting
+ * flat as you scroll to it, and ready to use once it is flat.
  */
 export function HeroStage() {
   const ref = useRef<HTMLDivElement>(null);
+  // One terminal at a time: the full room view on wider screens, the stacked one on phones.
+  const [wide, setWide] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
@@ -43,8 +49,7 @@ export function HeroStage() {
   return (
     <div className="stage-persp">
       <div ref={ref} className="stage-tilt">
-        <LiveTerminal frame={liveFrame} cols={98} title="cliks join CLIK-7Q2M4X" label={label} className="hidden sm:block" />
-        <LiveTerminal frame={liveNarrowFrame} cols={60} title="cliks join CLIK-7Q2M4X" label={label} className="sm:hidden" />
+        <InteractiveTerminal key={wide ? "wide" : "narrow"} variant={wide ? "wide" : "narrow"} />
       </div>
     </div>
   );
