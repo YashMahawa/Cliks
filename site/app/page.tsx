@@ -7,8 +7,10 @@ import { HeroStage } from "../components/HeroStage";
 import { InstallOptions } from "../components/InstallOptions";
 import { CommandLine } from "../components/CommandBits";
 import { CountRoll } from "../components/CountRoll";
-import { CarryPanel } from "../components/CarryPanel";
 import { LiveTerminal } from "../components/LiveTerminal";
+import { KeycapPad } from "../components/KeycapPad";
+import { PrivacyLab } from "../components/PrivacyLab";
+import { SoundToggle } from "../components/SoundToggle";
 import { soloFrame } from "../lib/tui-frames";
 
 const repoUrl = "https://github.com/YashMahawa/Cliks";
@@ -112,7 +114,8 @@ export default function HomePage() {
             <a href="#solo" className="nav-link">Solo Desk</a>
             <a href="#install" className="nav-link">Install</a>
           </nav>
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex items-center justify-end gap-1.5">
+            <SoundToggle />
             <a
               href={repoUrl}
               target="_blank"
@@ -131,26 +134,32 @@ export default function HomePage() {
 
       <main>
         {/* Hero */}
-        <section className="shell grid items-center gap-14 pb-20 pt-14 sm:pt-20 lg:grid-cols-12 lg:gap-8 lg:pb-28 lg:pt-24">
-          <div className="lg:col-span-5">
-            <p className="eyebrow reveal">
-              Free and open source · macOS, Linux and Windows
+        <section className="hero">
+          <div className="hero-glow" aria-hidden />
+          <div className="shell relative text-center">
+            <p className="hero-pill reveal">
+              <span>Free and open source</span>
+              <span className="hero-pill-sep" aria-hidden />
+              <span>macOS, Linux and Windows</span>
             </p>
-            <h1 className="display h1 reveal reveal-d1 mt-6">
-              Ambient coworking for remote teams
+            <h1 className="hero-title reveal reveal-d1">
+              Hear your team <em>type.</em>
             </h1>
-            <p className="lead reveal reveal-d2 mt-6">
-              Cliks plays your teammates&rsquo; typing as soft desk sounds, placed where they sit around you.
-              It sends that someone typed, never what.
+            <p className="lead reveal reveal-d2 mx-auto mt-7 max-w-[40rem] text-balance">
+              Cliks is ambient coworking for remote teams. Your teammates&rsquo; typing plays as soft desk
+              sounds, placed where they sit around you. It sends that someone typed, never what.
             </p>
-            <div className="reveal reveal-d3">
+            <div className="reveal reveal-d2 mt-12 sm:mt-14">
+              <KeycapPad />
+            </div>
+            <div className="reveal reveal-d3 mt-10">
               <HeroCtas />
               <p className="mt-6 font-mono text-xs text-mute">
                 Up to 20 people a room · no account · no microphone
               </p>
             </div>
           </div>
-          <div className="reveal reveal-d2 lg:col-span-7 lg:col-start-6 xl:col-span-6 xl:col-start-7">
+          <div className="shell relative mt-20 sm:mt-24">
             <HeroStage />
           </div>
         </section>
@@ -158,7 +167,7 @@ export default function HomePage() {
         {/* How it sounds */}
         <section id="listen" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
           <div className="shell">
-            <SectionHead index="01" kicker="How it sounds" title="A room you hear, not a call you join">
+            <SectionHead index="01" kicker="How it sounds" title={<>A room you hear, <em>not a call you join</em></>}>
               Each teammate gets a seat around your desk. Keys from someone near you sound close and
               to one side; someone across the room sounds farther away. Press play and listen for 14 seconds.
             </SectionHead>
@@ -167,16 +176,17 @@ export default function HomePage() {
               <div id="demo" className="scroll-mt-24 lg:col-span-6">
                 <RoomDemo />
               </div>
-              <ul className="space-y-0 lg:col-span-5 lg:col-start-8">
+              <ul className="feature-grid lg:col-span-5 lg:col-start-8">
                 {[
                   ["Spatial seats", "Near, mid and far seats with left and right placement, mixed on your machine."],
                   ["Real samples", "Recorded keyboards and mice, not synthesized beeps."],
                   ["Quick signals", "Wave, nice, coffee, celebrate and break, sent to the whole room."],
                   ["Flow you can hear", "When the room goes quiet you notice, and so does the status line."],
-                ].map(([t, b]) => (
-                  <li key={t} className="step">
+                ].map(([t, b], i) => (
+                  <li key={t} className="feature">
+                    <span className="feature-num">0{i + 1}</span>
                     <h3 className="h3">{t}</h3>
-                    <p className="mt-2 pb-6 text-soft">{b}</p>
+                    <p className="mt-2 text-soft">{b}</p>
                   </li>
                 ))}
               </ul>
@@ -199,63 +209,34 @@ export default function HomePage() {
         {/* Privacy, on the white ground */}
         <section id="privacy" className="ground-inv scroll-mt-16 py-20 sm:py-28">
           <div className="shell">
-            <SectionHead index="02" kicker="Privacy" title="The relay gets timing, never your words">
+            <SectionHead index="02" kicker="Privacy" title={<>The relay gets timing, <em>never your words</em></>}>
               Your keys are reduced to &ldquo;keyboard activity happened&rdquo; before anything leaves your
-              computer. Here is the exact message a teammate&rsquo;s machine receives.
+              computer. Type below and watch the exact message a teammate&rsquo;s machine receives.
             </SectionHead>
 
-            <CarryPanel className="mt-14 grid gap-6 pl-6 md:pl-10 lg:grid-cols-12">
-              <div className="carry-block lg:col-span-5">
-                <div className="code-card">
-                  <header>
-                    <span>What you type</span>
-                    <span>stays on your machine</span>
-                  </header>
-                  <pre>
-                    <span className="tok-k">$ </span>git commit -m &quot;fix the login race&quot;
-                  </pre>
-                </div>
-              </div>
-              <div className="carry-block lg:col-span-7">
-                <div className="code-card is-dark">
-                  <header>
-                    <span>What Cliks sends</span>
-                    <span>activity_batch</span>
-                  </header>
-                  <pre>{`{
-  `}<span className="tok-k">&quot;type&quot;</span>{`: `}<span className="tok-s">&quot;activity_batch&quot;</span>{`,
-  `}<span className="tok-k">&quot;batchStartedAt&quot;</span>{`: 1780000000000,
-  `}<span className="tok-k">&quot;events&quot;</span>{`: [
-    { `}<span className="tok-k">&quot;kind&quot;</span>{`: `}<span className="tok-s">&quot;keyboard&quot;</span>{`, `}<span className="tok-k">&quot;offsetMs&quot;</span>{`: 0 },
-    { `}<span className="tok-k">&quot;kind&quot;</span>{`: `}<span className="tok-s">&quot;keyboard&quot;</span>{`, `}<span className="tok-k">&quot;offsetMs&quot;</span>{`: 100 },
-    { `}<span className="tok-k">&quot;kind&quot;</span>{`: `}<span className="tok-s">&quot;mouse&quot;</span>{`, `}<span className="tok-k">&quot;button&quot;</span>{`: `}<span className="tok-s">&quot;left&quot;</span>{`, `}<span className="tok-k">&quot;offsetMs&quot;</span>{`: 300 },
-    { `}<span className="tok-k">&quot;kind&quot;</span>{`: `}<span className="tok-s">&quot;keyboard&quot;</span>{`, `}<span className="tok-k">&quot;offsetMs&quot;</span>{`: 500 }
-  ]
-}`}</pre>
-                </div>
-              </div>
-              <div className="carry-block lg:col-span-12">
-                <div className="grid gap-x-10 gap-y-0 border-t border-line pt-8 md:grid-cols-2 lg:grid-cols-4">
-                  {neverSent.map((item) => (
-                    <p key={item} className="flex gap-3 pb-5 text-[15px]">
-                      <span className="mt-[0.55em] h-px w-3 flex-none bg-[#0f0f0f]" aria-hidden />
-                      <span>
-                        <span className="text-mute">Never sent:</span> {item}
-                      </span>
-                    </p>
-                  ))}
-                </div>
-                <a
-                  href={`${repoUrl}/blob/main/docs/architecture.md`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="draw-link mt-2 text-sm font-medium"
-                >
-                  Read the architecture notes
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-                </a>
-              </div>
-            </CarryPanel>
+            <div className="mt-14">
+              <PrivacyLab />
+            </div>
+
+            <div className="mt-14 grid gap-x-10 gap-y-0 border-t border-black/10 pt-8 md:grid-cols-2 lg:grid-cols-4">
+              {neverSent.map((item) => (
+                <p key={item} className="flex gap-3 pb-5 text-[15px]">
+                  <span className="mt-[0.55em] h-px w-3 flex-none bg-[#0f0f0f]" aria-hidden />
+                  <span>
+                    <span className="inv-mute">Never sent:</span> {item}
+                  </span>
+                </p>
+              ))}
+            </div>
+            <a
+              href={`${repoUrl}/blob/main/docs/architecture.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="draw-link mt-2 text-sm font-medium"
+            >
+              Read the architecture notes
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+            </a>
           </div>
         </section>
 
@@ -266,7 +247,7 @@ export default function HomePage() {
               <p className="eyebrow">
                 <b>03</b> &nbsp;Solo Desk
               </p>
-              <h2 className="h2 mt-6">A working room when your team is offline</h2>
+              <h2 className="h2 mt-6">A working room when your team is <em>offline</em></h2>
               <p className="lead mt-5">
                 <span className="font-mono text-[0.92em] text-fg">cliks solo</span> fills a local desk with
                 1 to 12 simulated coworkers and a room tone you pick. No team, no network, nothing captured.
@@ -295,7 +276,7 @@ export default function HomePage() {
         {/* Start a room */}
         <section id="room" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
           <div className="shell">
-            <SectionHead index="04" kicker="Start a room" title="Three steps from here to a full desk">
+            <SectionHead index="04" kicker="Start a room" title={<>Three steps from here to <em>a full desk</em></>}>
               Make a room, send the code, and your team is in. No signup and no dashboard.
             </SectionHead>
 
@@ -401,7 +382,10 @@ export default function HomePage() {
         </div>
         <div className="shell flex flex-col gap-2 border-t border-line py-6 font-mono text-[11px] text-mute sm:flex-row sm:justify-between">
           <span>MIT licensed · {new Date().getFullYear()}</span>
-          <span>Set in Host Grotesk and JetBrains Mono</span>
+          <span>Set in Host Grotesk, Instrument Serif and JetBrains Mono</span>
+        </div>
+        <div className="footer-mark" aria-hidden>
+          cliks
         </div>
       </footer>
     </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Frame } from "../lib/tui-frames";
+import { useAcoustic, useClickEvents } from "./AcousticProvider";
 import { TerminalFrame } from "./TerminalFrame";
 
 /**
@@ -28,11 +29,40 @@ export function LiveTerminal({
   const ref = useRef<HTMLDivElement>(null);
   const activeRef = useRef(onActive);
   activeRef.current = onActive;
+  const { roomOn } = useAcoustic();
+  const holdTimers = useRef(new Map<string, number>());
+
+  // With room sound on, light exactly the teammate you are hearing.
+  useClickEvents((event) => {
+    if (!roomOn || event.source !== "peer" || solo) return;
+    const root = ref.current;
+    const peer = root?.querySelector<HTMLElement>(`.tui-peer[data-peer="${event.seat.name}"]`);
+    if (!root || !peer) return;
+    peer.setAttribute("data-on", "");
+    const count = root.querySelector<HTMLElement>("[data-typing-count]");
+    const refresh = () => {
+      if (count) count.textContent = String(root.querySelectorAll(".tui-peer[data-on]").length);
+    };
+    refresh();
+    window.clearTimeout(holdTimers.current.get(event.seat.name));
+    holdTimers.current.set(
+      event.seat.name,
+      window.setTimeout(() => {
+        peer.removeAttribute("data-on");
+        refresh();
+      }, 700)
+    );
+  });
 
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Room sound drives the peers instead (see above).
+    if (roomOn && !solo) {
+      root.querySelectorAll(".tui-peer[data-on]").forEach((p) => p.removeAttribute("data-on"));
+      return;
+    }
 
     const peers = Array.from(root.querySelectorAll<HTMLElement>(".tui-peer"));
     if (!peers.length) return;
@@ -73,7 +103,7 @@ export function LiveTerminal({
       timers.forEach((t) => window.clearTimeout(t));
       io.disconnect();
     };
-  }, []);
+  }, [roomOn, solo]);
 
   return (
     <div ref={ref} className={`term-window ${solo ? "solo-frame" : ""} ${className}`}>
