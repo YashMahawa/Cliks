@@ -2,21 +2,16 @@ services:
   - type: web
     name: cliks-server
     runtime: docker
+    branch: main
     plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
+    domains:
+      - cliks-api.vexlor.dev
     envVars:
       - key: CLIKS_EXPIRE_INACTIVE_TEAMS
         value: "true"
+      # Points at the Neon database. Set in the Render dashboard, never in the repo.
       - key: DATABASE_URL
-        fromDatabase:
-          name: cliks-db
-          property: connectionString
-
-databases:
-  - name: cliks-db
-    databaseName: cliks
-    plan: free
-    region: singapore
-    postgresMajorVersion: "17"
+        sync: false

@@ -1,10 +1,21 @@
 import Image from "next/image";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { RoomForm } from "../components/RoomForm";
 import { RoomDemo } from "../components/RoomDemo";
 import { HeroCtas } from "../components/HeroCtas";
+import { HeroStage } from "../components/HeroStage";
 import { InstallOptions } from "../components/InstallOptions";
+import { CommandLine } from "../components/CommandBits";
+import { CountRoll } from "../components/CountRoll";
+import { LiveTerminal } from "../components/LiveTerminal";
+import { KeycapPad } from "../components/KeycapPad";
+import { PrivacyLab } from "../components/PrivacyLab";
+import { SoundToggle } from "../components/SoundToggle";
+import { soloFrame } from "../lib/tui-frames";
+
 const repoUrl = "https://github.com/YashMahawa/Cliks";
 const xUrl = "https://x.com/MahawarYas27492";
+const sponsorUrl = "https://github.com/sponsors/YashMahawa";
 
 function GitHubIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -14,73 +25,78 @@ function GitHubIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-function XIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={`${className} fill-current`} aria-hidden>
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  );
-}
-
-const trust = [
-  { k: "No keystrokes", v: "Only that someone typed — never what" },
-  { k: "No microphone", v: "Local samples, not a live audio stream" },
-  { k: "No account", v: "A room is a code. That is it." },
-  { k: "Open source", v: "Read the CLI. Audit the relay." },
+const proof = [
+  { value: "20", unit: "people", label: "in one public room, placed around your desk" },
+  { value: "500", unit: "ms", label: "batches, so the relay never sees single keys" },
+  { value: "50", unit: "ms", label: "rounding on every timing offset" },
+  { value: "48", unit: "h", label: "idle and the room deletes itself" },
 ];
 
-const steps = [
-  {
-    n: "01",
-    title: "Hear it",
-    body: "Play the room. That click is the whole pitch — ambient company without a call.",
-  },
-  {
-    n: "02",
-    title: "Make a room",
-    body: "Generate a code in about twenty seconds. No signup, no dashboard, no SSO.",
-  },
-  {
-    n: "03",
-    title: "Share two lines",
-    body: "Teammates install once, join with the code, and the desk fills up.",
-  },
+const neverSent = [
+  "Which key you pressed, or any key code",
+  "Mouse position or what you clicked on",
+  "Window titles, app names or file names",
+  "Your microphone, screen or clipboard",
 ];
+
+const tones = ["off", "still", "lofi", "cloud", "contemplation", "downtempo", "rain", "fire", "cafe"];
 
 const faqs = [
   {
     q: "Can you read what I type?",
-    a: "No. Cliks immediately reduces local input to ‘keyboard activity happened.’ Key values, codes, and content never reach the relay.",
+    a: "No. Cliks reduces local input to “keyboard activity happened” on your machine. Key values, codes and content never reach the relay.",
   },
   {
     q: "Is this a microphone stream?",
-    a: "No. Teammates receive tiny timing pulses. Your computer plays local keyboard and mouse samples.",
+    a: "No. Teammates receive tiny timing pulses, and each computer plays its own local keyboard and mouse samples.",
   },
   {
     q: "Can I use it alone or offline?",
-    a: "Yes. Run cliks solo for a local simulated desk with 1–12 coworkers and private soft-focus, slow-flow, or nature room tones. It uses no team, capture permission, or internet.",
+    a: "Yes. Run cliks solo for a local desk with 1 to 12 simulated coworkers and optional room tones. It needs no team, no capture permission and no internet.",
   },
   {
     q: "What gets stored?",
-    a: "Room name, code, and a password hash. Live presence is memory-only. Public rooms expire after 48 hours without a live connection; reconnecting refreshes the clock. Self-hosted rooms do not expire by default.",
+    a: "The room name, its code and a password hash. Live presence stays in memory. Public rooms expire after 48 hours without a live connection, and reconnecting resets the clock. Self-hosted rooms do not expire by default.",
   },
   {
     q: "Does my terminal get input permission?",
-    a: "Not by default. macOS grants Input Monitoring to the separate Cliks Capture app, Linux uses an isolated system helper, and Windows needs no extra input permission. A clearly labeled direct compatibility mode is optional and reversible.",
+    a: "Not by default. On macOS the separate Cliks Capture app holds Input Monitoring, Linux uses an isolated system helper, and Windows needs no extra permission. A clearly labeled direct mode is optional and reversible.",
   },
   {
     q: "Can I use my own server?",
-    a: "Yes. Paste its HTTPS URL under Cliks → More → Server. The shared public relay stays at 20 people and 500 ms batching; self-hosting unlocks configurable room capacity and 100–2000 ms batches.",
+    a: "Yes. Paste its HTTPS URL under Cliks → More → Server. The public relay stays at 20 people and 500 ms batches; self-hosting unlocks bigger rooms and 100 to 2000 ms batches.",
   },
 ];
 
+function SectionHead({
+  index,
+  kicker,
+  title,
+  children,
+}: {
+  index: string;
+  kicker: string;
+  title: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-6 lg:grid-cols-12">
+      <p className="eyebrow lg:col-span-3">
+        <b>{index}</b> &nbsp;{kicker}
+      </p>
+      <div className="lg:col-span-8">
+        <h2 className="h2">{title}</h2>
+        {children ? <div className="lead mt-5">{children}</div> : null}
+      </div>
+    </div>
+  );
+}
+
 export default function HomePage() {
   return (
-    <div className="relative w-full">
-      <div className="ambient-field" aria-hidden />
-
+    <div className="relative w-full" id="top">
       <header className="site-header">
-        <div className="shell flex h-16 items-center justify-between sm:h-[4.25rem]">
+        <div className="shell grid h-16 grid-cols-[1fr_auto] items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
           <a href="#top" className="brand-link" aria-label="Cliks home">
             <Image
               src="/images/cliks-keycap.png"
@@ -92,220 +108,286 @@ export default function HomePage() {
             />
             <span className="brand-word">Cliks</span>
           </a>
-          <nav className="flex items-center gap-2">
-            <a
-              href="#demo"
-              className="hidden h-9 items-center px-3 text-sm text-soft transition-colors hover:text-fg md:flex"
-            >
-              Demo
-            </a>
-            <a href="#room" className="btn-primary hidden h-9 items-center px-3.5 text-sm sm:flex">
-              Create room
-            </a>
+          <nav className="hidden items-center gap-7 md:flex" aria-label="Sections">
+            <a href="#listen" className="nav-link">How it sounds</a>
+            <a href="#privacy" className="nav-link">Privacy</a>
+            <a href="#solo" className="nav-link">Solo Desk</a>
+            <a href="#install" className="nav-link">Install</a>
+          </nav>
+          <div className="flex items-center justify-end gap-1.5">
+            <SoundToggle />
             <a
               href={repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-ghost flex h-9 items-center gap-2 px-3 text-sm text-soft hover:text-fg"
+              aria-label="Cliks on GitHub"
+              className="flex h-9 w-9 items-center justify-center text-soft transition-colors hover:text-fg"
             >
-              <GitHubIcon />
-              <span className="hidden sm:inline">GitHub</span>
+              <GitHubIcon className="h-[18px] w-[18px]" />
             </a>
-            <a
-              href={xUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Follow on X"
-              className="flex h-9 w-9 items-center justify-center text-soft hover:text-fg"
-            >
-              <XIcon />
+            <a href="#room" className="btn-tonal h-9 px-3.5 text-sm">
+              Create a free room
             </a>
-          </nav>
+          </div>
         </div>
       </header>
 
-      <main id="top" className="relative z-[1]">
-        <section className="hero-section relative overflow-hidden border-b border-line">
-          <div className="pointer-events-none absolute inset-0">
-            <Image
-              src="/images/warm_desk_workspace.png"
-              alt=""
-              fill
-              sizes="100vw"
-              className="macro-desk object-cover object-[50%_60%] opacity-[0.24]"
-              priority
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(circle at 72% 42%, transparent 0%, var(--bg) 66%), linear-gradient(to top, var(--bg), transparent 42%)",
-              }}
-            />
-            <div
-              className="pulse-wash absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(28rem 22rem at 78% 40%, rgba(232,184,109,0.16), transparent 64%)",
-              }}
-            />
+      <main>
+        {/* Hero */}
+        <section className="hero">
+          <div className="hero-glow" aria-hidden />
+          <div className="shell relative text-center">
+            <p className="hero-pill reveal">
+              <span>Free and open source</span>
+              <span className="hero-pill-sep" aria-hidden />
+              <span>macOS, Linux and Windows</span>
+            </p>
+            <h1 className="hero-title reveal reveal-d1">
+              Hear your team <em>type.</em>
+            </h1>
+            <p className="lead reveal reveal-d2 mx-auto mt-7 max-w-[40rem] text-balance">
+              Cliks is ambient coworking for remote teams. Your teammates&rsquo; typing plays as soft desk
+              sounds, placed where they sit around you. It sends that someone typed, never what.
+            </p>
+            <div className="reveal reveal-d2 mt-12 sm:mt-14">
+              <KeycapPad />
+            </div>
+            <div className="reveal reveal-d3 mt-10">
+              <HeroCtas />
+              <p className="mt-6 font-mono text-xs text-mute">
+                Up to 20 people a room · no account · no microphone
+              </p>
+            </div>
           </div>
+          <div className="shell relative mt-20 sm:mt-24">
+            <HeroStage />
+          </div>
+        </section>
 
-          <div className="shell relative grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-8 xl:py-20">
-            <div className="flex flex-col justify-center lg:col-span-6">
-              <div className="reveal mb-5">
-                <span className="live-kicker">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-soft">
-                    ambient coworking · free
-                  </span>
-                </span>
+        {/* How it sounds */}
+        <section id="listen" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
+          <div className="shell">
+            <SectionHead index="01" kicker="How it sounds" title={<>A room you hear, <em>not a call you join</em></>}>
+              Each teammate gets a seat around your desk. Keys from someone near you sound close and
+              to one side; someone across the room sounds farther away. Press play and listen for 14 seconds.
+            </SectionHead>
+
+            <div className="mt-14 grid items-center gap-12 lg:grid-cols-12">
+              <div id="demo" className="scroll-mt-24 lg:col-span-6">
+                <RoomDemo />
               </div>
-
-              <h1 className="reveal reveal-d1 max-w-[20ch] text-[clamp(2.6rem,4.2vw+0.5rem,4.4rem)] font-extrabold leading-[0.98] tracking-[-0.04em]">
-                Your remote team, typing in the next room.
-              </h1>
-
-              <p className="reveal reveal-d2 mt-5 max-w-[40ch] text-base leading-relaxed text-soft sm:text-lg">
-                Cliks turns anonymous keyboard and mouse activity into ambient sound. You sit in the
-                middle of the room — people work around you, never sharing a single keystroke.
-              </p>
-
-              <div className="reveal reveal-d3">
-                <HeroCtas />
-              </div>
-              <p className="mt-4 font-mono text-[11px] text-mute">
-                Type anywhere on this page — same samples the CLI plays.
-              </p>
-
-              <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-5 border-t border-line pt-8 sm:grid-cols-4">
-                {trust.map((item) => (
-                  <li key={item.k} className="trust-tile min-w-0">
-                    <p className="text-sm font-semibold text-fg">{item.k}</p>
-                    <p className="mt-1 text-xs leading-snug text-mute">{item.v}</p>
+              <ul className="feature-grid lg:col-span-5 lg:col-start-8">
+                {[
+                  ["Spatial seats", "Near, mid and far seats with left and right placement, mixed on your machine."],
+                  ["Real samples", "Recorded keyboards and mice, not synthesized beeps."],
+                  ["Quick signals", "Wave, nice, coffee, celebrate and break, sent to the whole room."],
+                  ["Flow you can hear", "When the room goes quiet you notice, and so does the status line."],
+                ].map(([t, b], i) => (
+                  <li key={t} className="feature">
+                    <span className="feature-num">0{i + 1}</span>
+                    <h3 className="h3">{t}</h3>
+                    <p className="mt-2 text-soft">{b}</p>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div id="demo" className="lg:col-span-6">
-              <div className="lg:sticky lg:top-24">
-                <RoomDemo />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="border-b border-line">
-          <div className="shell py-14 sm:py-16">
-            <p className="section-kicker">How it works</p>
-            <h2 className="mt-3 max-w-[22ch] text-[clamp(1.75rem,2.4vw,2.5rem)] font-bold tracking-tight">
-              From curious to in a room in under a minute.
-            </h2>
-            <ol className="mt-10 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
-              {steps.map((step) => (
-                <li key={step.n} className="step-card p-7 sm:p-8">
-                  <span className="step-num font-mono text-3xl font-bold tracking-tight">{step.n}</span>
-                  <h3 className="mt-4 text-xl font-bold tracking-tight">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-soft">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section id="room" className="border-b border-line">
-          <div className="shell grid grid-cols-1 gap-0 lg:grid-cols-12">
-            <div className="flex flex-col justify-center border-b border-line py-14 lg:col-span-5 lg:border-b-0 lg:border-r lg:py-20 lg:pr-10">
-              <p className="section-kicker">Start a room</p>
-              <h2 className="mt-3 text-[clamp(1.75rem,2.4vw,2.5rem)] font-bold tracking-tight">
-                Make a room. Text the code. Done.
-              </h2>
-              <p className="mt-4 max-w-[36ch] text-base leading-relaxed text-soft sm:text-lg">
-                No invites, no SSO. One person creates a room; everyone else pastes a code into the
-                CLI.
-              </p>
-			  <p className="mt-3 max-w-[42ch] font-mono text-xs leading-relaxed text-mute">
-				Unused rooms clean themselves up after 48 hours. Any live connection refreshes the clock.
-			  </p>
-            </div>
-            <div className="py-14 lg:col-span-7 lg:py-20 lg:pl-10">
-              <RoomForm />
-            </div>
-          </div>
-        </section>
-
-        <section id="install" className="border-b border-line">
-          <div className="shell py-14 sm:py-16">
-            <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <p className="section-kicker">CLI</p>
-                <h2 className="mt-3 text-[clamp(1.75rem,2.4vw,2.5rem)] font-bold tracking-tight">
-                  One command. No toolchain.
-                </h2>
-                <p className="mt-3 max-w-[40ch] text-soft">
-                  After install:{" "}
-                  <code className="font-mono text-accent">cliks join YOUR-CODE</code>
-                </p>
-              </div>
-              <div className="lg:col-span-7">
-                <InstallOptions />
-                <p className="mt-3 font-mono text-[11px] text-mute">
-                  Prefer to read it first?{" "}
-                  <a
-                    href="https://github.com/YashMahawa/Cliks/blob/main/cli/install.sh"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-soft underline-offset-2 hover:text-accent hover:underline"
-                  >
-                    install.sh on GitHub
-                  </a>
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="border-b border-line">
-          <div className="shell py-14 sm:py-16">
-            <p className="section-kicker">Privacy</p>
-            <h2 className="mt-3 max-w-[18ch] text-[clamp(1.75rem,2.4vw,2.5rem)] font-bold tracking-tight">
-              The creepy question, answered.
-            </h2>
-            <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-              {faqs.map((item) => (
-                <div key={item.q} className="faq-cell p-7 sm:p-8">
-                  <h3 className="text-lg font-bold tracking-tight">{item.q}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-soft">{item.a}</p>
+            <div className="proof mt-20">
+              {proof.map((p) => (
+                <div key={p.label}>
+                  <div className="proof-num">
+                    <CountRoll value={p.value} />
+                    <span className="proof-unit">{p.unit}</span>
+                  </div>
+                  <p className="mt-3 max-w-[15rem] text-sm text-mute">{p.label}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <footer className="shell flex flex-col items-start justify-between gap-4 py-10 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/images/cliks-keycap.png"
-              alt="Cliks"
-              width={64}
-              height={36}
-              className="h-8 w-auto opacity-80"
-            />
-            <span className="font-mono text-xs text-mute">MIT licensed</span>
+        {/* Privacy, on the white ground */}
+        <section id="privacy" className="ground-inv scroll-mt-16 py-20 sm:py-28">
+          <div className="shell">
+            <SectionHead index="02" kicker="Privacy" title={<>The relay gets timing, <em>never your words</em></>}>
+              Your keys are reduced to &ldquo;keyboard activity happened&rdquo; before anything leaves your
+              computer. Type below and watch the exact message a teammate&rsquo;s machine receives.
+            </SectionHead>
+
+            <div className="mt-14">
+              <PrivacyLab />
+            </div>
+
+            <div className="mt-14 grid gap-x-10 gap-y-0 border-t border-black/10 pt-8 md:grid-cols-2 lg:grid-cols-4">
+              {neverSent.map((item) => (
+                <p key={item} className="flex gap-3 pb-5 text-[15px]">
+                  <span className="mt-[0.55em] h-px w-3 flex-none bg-[#0f0f0f]" aria-hidden />
+                  <span>
+                    <span className="inv-mute">Never sent:</span> {item}
+                  </span>
+                </p>
+              ))}
+            </div>
+            <a
+              href={`${repoUrl}/blob/main/docs/architecture.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="draw-link mt-2 text-sm font-medium"
+            >
+              Read the architecture notes
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+            </a>
           </div>
-          <div className="flex items-center gap-5 font-mono text-xs text-mute">
-            <a href={`${repoUrl}/stargazers`} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
-              Star on GitHub
-            </a>
-            <a href="https://github.com/sponsors/YashMahawa" target="_blank" rel="noopener noreferrer" className="hover:text-accent">
-              Support
-            </a>
-            <a href={xUrl} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
-              Follow on X
-            </a>
+        </section>
+
+        {/* Solo desk */}
+        <section id="solo" className="scroll-mt-16 py-20 sm:py-28">
+          <div className="shell grid items-center gap-14 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="eyebrow">
+                <b>03</b> &nbsp;Solo Desk
+              </p>
+              <h2 className="h2 mt-6">A working room when your team is <em>offline</em></h2>
+              <p className="lead mt-5">
+                <span className="font-mono text-[0.92em] text-fg">cliks solo</span> fills a local desk with
+                1 to 12 simulated coworkers and a room tone you pick. No team, no network, nothing captured.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-2">
+                {tones.map((t) => (
+                  <span key={t} className="tone-chip">
+                    {t}
+                  </span>
+                ))}
+              </div>
+              <CommandLine value="cliks solo" className="mt-8 max-w-sm" />
+            </div>
+            <div className="lg:col-span-7">
+              <LiveTerminal
+                frame={soloFrame}
+                cols={104}
+                title="cliks solo"
+                solo
+                label="The Cliks Solo Desk: six simulated coworkers around your desk, a sound mix with keyboard and click levels, and the rain window room tone."
+              />
+            </div>
           </div>
-        </footer>
+        </section>
+
+        {/* Start a room */}
+        <section id="room" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
+          <div className="shell">
+            <SectionHead index="04" kicker="Start a room" title={<>Three steps from here to <em>a full desk</em></>}>
+              Make a room, send the code, and your team is in. No signup and no dashboard.
+            </SectionHead>
+
+            <div className="mt-14 grid gap-12 lg:grid-cols-12">
+              <div className="lg:col-span-6">
+                <RoomForm />
+              </div>
+              <ol id="install" className="scroll-mt-24 space-y-10 lg:col-span-5 lg:col-start-8">
+                <li className="step">
+                  <span className="step-num">01</span>
+                  <h3 className="h3 mt-2">Create the room</h3>
+                  <p className="mt-2 text-soft">Name it and set a delete password. You get a code like CLIK-7Q2M4X.</p>
+                </li>
+                <li className="step">
+                  <span className="step-num">02</span>
+                  <h3 className="h3 mt-2">Install Cliks once</h3>
+                  <p className="mb-4 mt-2 text-soft">A native binary for your system, with a source build as a fallback.</p>
+                  <InstallOptions />
+                </li>
+                <li className="step">
+                  <span className="step-num">03</span>
+                  <h3 className="h3 mt-2">Join with the code</h3>
+                  <p className="mb-4 mt-2 text-soft">Everyone runs one line and takes a seat around you.</p>
+                  <CommandLine value="cliks join CLIK-XXXXXX" />
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
+          <div className="shell grid gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <p className="eyebrow">
+                <b>05</b> &nbsp;FAQ
+              </p>
+              <h2 className="h2 mt-6">Questions about Cliks</h2>
+            </div>
+            <div className="faq lg:col-span-8">
+              {faqs.map((f) => (
+                <details key={f.q}>
+                  <summary>
+                    {f.q}
+                    <span className="faq-plus" aria-hidden />
+                  </summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Close */}
+        <section className="border-t border-line py-24 sm:py-32">
+          <div className="shell">
+            <p className="close-type">
+              Work alone,
+              <br />
+              <em>together.</em>
+            </p>
+            <div className="mt-12 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-soft">Free, MIT licensed, on macOS, Linux and Windows.</p>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <a href="#room" className="btn-primary h-12 px-6 text-[15px]">
+                  Create a free room
+                  <ArrowRight className="btn-arrow h-4 w-4" strokeWidth={1.75} aria-hidden />
+                </a>
+                <a
+                  href={repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-ghost h-12 px-6 text-[15px]"
+                >
+                  <GitHubIcon />
+                  Star on GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
+
+      <footer className="bg-[#0a0a0a] border-t border-line">
+        <div className="shell grid gap-10 py-14 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <a href="#top" className="brand-link" aria-label="Cliks home">
+              <Image src="/images/cliks-keycap.png" alt="" width={120} height={66} className="brand-logo" />
+              <span className="brand-word">Cliks</span>
+            </a>
+            <p className="mt-4 max-w-xs text-sm text-mute">
+              Ambient coworking for remote teams, built in the open.
+            </p>
+          </div>
+          <nav className="grid grid-cols-2 gap-x-10 gap-y-3 text-sm md:col-span-6 md:col-start-7" aria-label="Footer">
+            <a className="nav-link w-fit" href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a className="nav-link w-fit" href={`${repoUrl}/releases`} target="_blank" rel="noopener noreferrer">Releases</a>
+            <a className="nav-link w-fit" href={`${repoUrl}/blob/main/docs/setup.md`} target="_blank" rel="noopener noreferrer">Setup guide</a>
+            <a className="nav-link w-fit" href={`${repoUrl}/issues/new`} target="_blank" rel="noopener noreferrer">Report a problem</a>
+            <a className="nav-link w-fit" href={sponsorUrl} target="_blank" rel="noopener noreferrer">Sponsor</a>
+            <a className="nav-link w-fit" href={xUrl} target="_blank" rel="noopener noreferrer">Follow on X</a>
+          </nav>
+        </div>
+        <div className="shell flex flex-col gap-2 border-t border-line py-6 font-mono text-[11px] text-mute sm:flex-row sm:justify-between">
+          <span>MIT licensed · {new Date().getFullYear()}</span>
+          <span>Set in Host Grotesk, Instrument Serif and JetBrains Mono</span>
+        </div>
+        <div className="footer-mark" aria-hidden>
+          cliks
+        </div>
+      </footer>
     </div>
   );
 }
