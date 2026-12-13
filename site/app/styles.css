@@ -370,7 +370,8 @@ body {
 }
 .tui-wide {
   display: inline-block;
-  width: 2ch;
+  /* Two cells of the parent grid: ch here is measured at this span's smaller font size. */
+  width: calc(2ch / 0.82);
   text-align: left;
   line-height: 1;
   font-size: 0.82em;
